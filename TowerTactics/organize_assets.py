@@ -21,8 +21,8 @@ def organize_assets():
         'GreenYenissary.png': 'assets/units/green_yenissary.png',
         'RedYenissary.png': 'assets/units/red_yenissary.png',
         
-        # Map
-        'Map_01.png': 'assets/ui/map.png',
+        # Map - Using Map_01.png as the main map
+        'Map_01.png': 'assets/ui/map.png',  # This will be the active map
     }
     
     # Move files to their appropriate locations

@@ -584,15 +584,33 @@ class TowerTacticsGame:
         # Create NEUTRAL buildings (no team ownership)
         # Use a special team value of None for neutral buildings
         neutral_buildings = [
-            Building(400, 250, None, self.images['tent'], "tent"),
-            Building(800, 250, None, self.images['tent'], "tent"),
-            Building(250, 350, None, self.images['archer'], "archer"),
-            Building(950, 350, None, self.images['cannon'], "cannon"),
-            Building(600, 400, None, self.images['tent'], "tent"),
-            Building(400, 550, None, self.images['tent'], "tent"),
-            Building(800, 550, None, self.images['tent'], "tent"),
-            Building(250, 450, None, self.images['archer'], "archer"),
-            Building(950, 450, None, self.images['cannon'], "cannon"),
+            # 10 Tents - placed in strategic positions between palaces
+            # Middle row (between palaces)
+            Building(400, 300, None, self.images['tent'], "tent"),  # Left-middle tent
+            Building(600, 300, None, self.images['tent'], "tent"),  # Center tent (top)
+            Building(800, 300, None, self.images['tent'], "tent"),  # Right-middle tent
+            # Upper row
+            Building(300, 200, None, self.images['tent'], "tent"),  # Upper-left tent
+            Building(900, 200, None, self.images['tent'], "tent"),  # Upper-right tent
+            # Lower row
+            Building(300, 500, None, self.images['tent'], "tent"),  # Lower-left tent
+            Building(500, 500, None, self.images['tent'], "tent"),  # Lower-mid-left tent
+            Building(700, 500, None, self.images['tent'], "tent"),  # Lower-mid-right tent
+            Building(900, 500, None, self.images['tent'], "tent"),  # Lower-right tent
+            # Additional tent near player palace
+            Building(500, 600, None, self.images['tent'], "tent"),  # Near player palace
+            
+            # 5 Archer Towers - positioned to create choke points
+            Building(450, 400, None, self.images['archer'], "archer"),  # Left-center archer
+            Building(750, 400, None, self.images['archer'], "archer"),  # Right-center archer
+            Building(300, 400, None, self.images['archer'], "archer"),  # Far-left archer
+            Building(900, 400, None, self.images['archer'], "archer"),  # Far-right archer
+            Building(600, 500, None, self.images['archer'], "archer"),  # Bottom-center archer
+            
+            # 3 Cannon Towers - positioned for maximum area denial
+            Building(600, 200, None, self.images['cannon'], "cannon"),  # Top cannon
+            Building(400, 600, None, self.images['cannon'], "cannon"),  # Bottom-left cannon
+            Building(800, 600, None, self.images['cannon'], "cannon"),  # Bottom-right cannon
         ]
         
         self.buildings.extend(neutral_buildings)
@@ -686,6 +704,11 @@ class TowerTacticsGame:
                 (conn.building_a == building_b and conn.building_b == building_a)):
                 print(f"Connection already exists!")
                 return
+        
+        # Prevent direct palace-to-palace connections
+        if building_a.building_type == "palace" and building_b.building_type == "palace":
+            print("Cannot connect two palaces directly!")
+            return
         
         # Create new connection - troops will flow continuously
         connection = Connection(building_a, building_b, building_a.team)

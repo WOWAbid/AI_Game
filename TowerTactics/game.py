@@ -87,8 +87,43 @@ class TowerTacticsGame:
             self.images['yenissary_red_frames'] = self.load_sprite_sheet('assets/units/red_yenissary.png', 10, (40, 40))
             self.images['yenissary_green_frames'] = self.load_sprite_sheet('assets/units/green_yenissary.png', 10, (40, 40))
             
-            # Load background map
-            self.background = self.load_image('assets/ui/map.png', (SCREEN_WIDTH, SCREEN_HEIGHT))
+            # Try to load the background image with debug output
+            bg_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets', 'ui', 'map.png')
+            print(f"Looking for background at: {bg_path}")
+            
+            if not os.path.exists(bg_path):
+                print(f"Error: Background image not found at {bg_path}")
+                # Create a colored background as fallback
+                self.background = pygame.Surface((SCREEN_WIDTH, SCREEN_HEIGHT))
+                self.background.fill((100, 149, 237))  # Cornflower blue fallback
+                print("Using fallback colored background")
+            else:
+                print(f"Background image found at: {bg_path}")
+                try:
+                    # Try loading the image with error handling
+                    print("Attempting to load background image...")
+                    self.background = pygame.image.load(bg_path).convert()
+                    print("Background image loaded successfully!")
+                    
+                    # Get image dimensions
+                    bg_width, bg_height = self.background.get_size()
+                    print(f"Original image size: {bg_width}x{bg_height}")
+                    
+                    # Scale to fit screen while maintaining aspect ratio
+                    scale = max(SCREEN_WIDTH / bg_width, SCREEN_HEIGHT / bg_height)
+                    new_width = int(bg_width * scale)
+                    new_height = int(bg_height * scale)
+                    print(f"Scaling to: {new_width}x{new_height}")
+                    
+                    self.background = pygame.transform.scale(self.background, (new_width, new_height))
+                    print("Background image scaled successfully!")
+                    
+                except Exception as e:
+                    print(f"Error loading background image: {e}")
+                    # Fallback to colored background
+                    self.background = pygame.Surface((SCREEN_WIDTH, SCREEN_HEIGHT))
+                    self.background.fill((100, 149, 237))  # Cornflower blue fallback
+                    print("Using fallback colored background due to error")
         except Exception as e:
             print(f"Error loading assets: {e}")
             sys.exit(1)
@@ -383,8 +418,22 @@ class TowerTacticsGame:
     
     def render(self):
         """Render the game"""
-        # Draw background map
-        self.screen.blit(self.background, (0, 0))
+        # Clear screen with black first
+        self.screen.fill((0, 0, 0))
+        
+        # Draw the background image
+        try:
+            # Get the background dimensions
+            bg_rect = self.background.get_rect()
+            
+            # Draw the background image
+            self.screen.blit(self.background, (0, 0))
+            print(f"Background drawn: {bg_rect.width}x{bg_rect.height} at (0,0)")
+            
+        except Exception as e:
+            print(f"Error drawing background: {e}")
+            # If there's an error drawing, fill with a different color
+            self.screen.fill((255, 0, 0))  # Red to indicate error
         
         # Draw grid
         self.draw_grid()
